@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+. "$1/lib.sh"
+
+# Clean up build files which aren't required in the final image.
+main ()
+{
+	# Clean up the build scripts.
+	rm -r "$1"
+	# Remove the Git history, keep only the working directory.
+	rm -rf "$zmk_sdk_path/.git"
+}
+
+main "$@"

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+
+zmk_sdk_path='/zmk'
+user_src_path='/src'
+
+# Error out.
+fatal ()
+{
+	local ansi_error=$'\x1b[38;5;196m\x1b[1m' ansi_reset=$'\x1b[0m'
+
+	printf '%s' "${ansi_error}[[ ERROR ]]$ansi_reset " >&2
+	printf '%s\n' "$*" >&2
+	exit 1
+}
+
+# Print info message.
+info ()
+{
+	local ansi_info=$'\x1b[38;5;33m\x1b[1m' ansi_reset=$'\x1b[0m'
+
+	printf '%s' "${ansi_info}[[ INFO ]]$ansi_reset  " >&2
+	printf '%s\n' "$*" >&2
+}
+
+build ()
+{
+	info 'Building Glove80 firmware'
+	cd "$user_src_path"
+	nix-build "$user_src_path/config" \
+		--arg firmware "import $zmk_sdk_path/default.nix {}" \
+		-j2 -o /tmp/combined \
+		--show-trace || fatal 'Glove80 firmware failed to build.'
+
+	info 'Firmware build was successful.'
+}
+
+copy ()
+{
+	# Copy the firmware to the bind-mounted host.
+	install -o "$UID" -g "$GID" /tmp/combined/glove80.uf2 \
+		"$user_src_path/glove80.uf2"
+}
+
+main ()
+{
+	build
+	copy
+}
+
+main

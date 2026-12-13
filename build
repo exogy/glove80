@@ -1,0 +1,12 @@
+#!/bin/bash
+
+image_name=exogy/glove80-firmware-builder
+image_tag=${1:-latest}
+uid=$(id -u)
+gid=$(id -g)
+
+# Run the image with the configuration mounted as a bind-mount.
+docker run --rm \
+	--mount "type=bind,src=$PWD,dst=/src" \
+	--env "UID=$uid" --env "GID=$gid"\
+	"$image_name:$image_tag"

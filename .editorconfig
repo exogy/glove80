@@ -1,0 +1,21 @@
+# EditorConfig file for the repository
+root = true
+
+# Tab indentation, Unix-style line endings, UTF-8, trim trailing whitespace,
+# newlines at end of file
+[*]
+indent_style = tab
+end_of_line = lf
+charset = utf-8
+trim_trailing_whitespace = true
+indent_size = 8
+insert_final_newline = true
+
+# Indent files by 4 columns, rather than 8, for any Markdown and JSON files.
+[*.{md,json}]
+indent_size = 4
+
+# YAML files (2 spaces).
+[{*.yaml}]
+indent_size = 2
+indent_style = space

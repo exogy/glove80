@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+
+. "$1/lib.sh"
+
+# Install and set up the required dependencies and build environment.
+main ()
+{
+	# Make required directories.
+	mkdir -p "$zmk_sdk_path" "$user_src_path" || fatal 'Failed to create' \
+		'required directories'
+	cd "$zmk_sdk_path"
+
+	# Clone MoErgo's ZMK fork to /zmk.
+	git clone "$zmk_sdk_repo_url" "$zmk_sdk_path" || fatal 'Could not' \
+		'clone MoErgo'\''s ZMK fork to the image.'
+
+	# Check out the latest release.
+	git checkout -q --detach "$zmk_sdk_repo_tag" || fatal "Failed to" \
+		"check out git tag $latest_release_tag."
+
+	nix-shell --run true -A zmk ./default.nix || fatal 'Failed to' \
+		'evaluate or build Nix dependencies.'
+}
+
+main

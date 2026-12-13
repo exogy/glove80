@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+. "$1/lib.sh"
+
+# Install and configure Cachix to use the MoErgo Glove80 ZMK dev cache.
+main ()
+{
+	nix-env -iA cachix -f https://cachix.org/api/v1/install || fatal \
+		'Failed to install Cachix.'
+	cachix use "$zmk_sdk_cache" || fatal 'Failed to configure' \
+		'MoErgo'\''s Glove80 ZMK development cache.'
+}
+
+main

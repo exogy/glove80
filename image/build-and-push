@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+
+# This script checks at what commit (if any) the Docker image was last created,
+# and (if any changes have been made to the ./image/build directory since that
+# commit), builds and pushes a new version of the image.
+
+build_dir='./image/build'
+last_build_commit_hash_file='./image/LAST_BUILD_COMMIT'
+image_name=exogy/glove80-firmware-builder
+image_tag=$(git rev-parse --short HEAD)
+
+# Error out.
+fatal ()
+{
+	local ansi_error=$'\x1b[38;5;196m\x1b[1m' ansi_reset=$'\x1b[0m'
+
+	printf '%s' "${ansi_error}[[ ERROR ]]$ansi_reset " >&2
+	printf '%s\n' "$*" >&2
+	exit 1
+}
+
+# Print info message.
+info ()
+{
+	local ansi_info=$'\x1b[38;5;33m\x1b[1m' ansi_reset=$'\x1b[0m'
+
+	printf '%s' "${ansi_info}[[ INFO ]]$ansi_reset  " >&2
+	printf '%s\n' "$*" >&2
+}
+
+# Check the script is running in a GitHub actions workflow and the Git tree is
+# clean.
+check_environment ()
+{
+	info 'Checking environment...'
+
+	# If the script is not running in a GitHub Actions context, error out.
+	[[ "$GITHUB_ACTIONS" != 'true' ]] && fatal 'This script can only be' \
+		'executed from within a GitHub Actions workflow.'
+
+	# If the GITHUB_REF_NAME variable is not set, or does not refer to the
+	# 'main' branch, error out.
+	[[ -z "$GITHUB_REF_NAME" ]] && fatal 'GITHUB_REF_NAME environment' \
+		'variable must be provided.'
+
+	[[ "$GITHUB_REF_TYPE" != 'branch' ]] && fatal 'This script can only' \
+		'push version updates to branches.'
+
+	[[ "$GITHUB_REF_NAME" != 'main' ]] && fatal 'This workflow can only' \
+		'run from branch '\''main'\''.'
+
+	git diff --staged --quiet || fatal 'There are already Git staged' \
+		'files. Please ensure Git status is clean before attempting' \
+		'to update the version number.'
+
+	if ! git diff --quiet || [[ -n "$(git status --porcelain)" ]]; then
+		fatal 'The working directory has unstaged changes. Please' \
+			'ensure the workdir is clean before this script runs.'
+	fi
+
+	info 'Suitable environment.'
+}
+
+# Check if the ./image/build directory has changed since the last build and
+# push of the image.
+check_changes ()
+{
+	local last_build_commit_hash=
+
+	# If there isn't already a file at the LAST_BUILD_COMMIT path, the
+	# image has never been built. Create it.
+	if [[ ! -f "$last_build_commit_hash_file" ]]; then
+		info 'Image has never been built. New build will be created.'
+		return 0
+	fi
+
+	# Get the contents of the file.
+	last_build_commit_hash=$(< "$last_build_commit_hash_file")
+
+	# If the ./image/build directory has changed since that commit, a new
+	# image will be created and pushed.
+	git diff --quiet "$last_build_commit_hash..HEAD" -- "$build_dir"
+	if (($?)); then
+		info 'Changes detected to build directory - new version of' \
+			'the image will be created.'
+		return 0
+	fi
+
+	# If no changes have happened, don't create a new build.
+	info 'No changes since last version of image was built. No new build' \
+		'will be triggered.'
+	return 1
+}
+
+# Create a new build of the Docker image.
+build_and_push ()
+{
+	info "Building image $image_name:$image_tag..."
+	docker build -t "docker.io/$image_name:$image_tag" "$build_dir" ||
+		fatal 'Failed to build the image.'
+	docker tag "docker.io/$image_name:$image_tag" \
+		"docker.io/$image_name:latest" || fatal 'Failed to create' \
+		\''latest'\'' tag.'
+	info "Image $image_name:$image_tag successfully built."
+
+	info "Pushing image to Docker registry..."
+	docker push "docker.io/$image_name:$image_tag" || fatal 'Failed to' \
+		'push image to Docker Hub.'
+	docker push "docker.io/$image_name:latest" || fatal 'Failed to push' \
+		\''latest'\'' tag to Docker Hub.'
+	info "Image $image_name:$image_tag successfully pushed."
+
+	# Update the new latest-build-commit tracker.
+	printf -- '%s' "$(git rev-parse HEAD)" > "$last_build_commit_hash_file"
+}
+
+# Record in the ./image/LAST_BUILD_COMMIT file the current commit (so we know
+# when the image was last built).
+commit_and_push ()
+{
+	info 'Saving new latest build commit...'
+
+	git config user.name 'github-actions[bot]'
+	git config user.email \
+		'41898282+github-actions[bot]@users.noreply.github.com'
+
+	git add "$last_build_commit_hash_file" || fatal 'Failed to record' \
+		'new latest build commit.'
+
+	git commit -m "chore: Record commit hash of latest image build" \
+		--no-verify || fatal 'Failed to create commit object.'
+	git push origin "HEAD:${GITHUB_REF_NAME}" || fatal 'Failed' \
+		'to push commit to GitHub.'
+
+	info 'Latest build commit hash saved successfully.'
+}
+
+main ()
+{
+	info 'DOCKER IMAGE BUILD'
+	# Check the script is running in appropriate conditions.
+	check_environment
+
+	# Check if a new Docker image should be created, then build and push it
+	# if necessary.
+	check_changes || exit 0
+
+	build_and_push
+	commit_and_push
+	info 'Done building new version of Docker image.'
+}
+
+main
