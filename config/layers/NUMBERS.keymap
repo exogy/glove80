@@ -1,0 +1,37 @@
+#ifdef BEHAVIOURS
+#ifndef NUMBERS_LAYER_BEHAVIOURS_DEFINED
+#define NUMBERS_LAYER_BEHAVIOURS_DEFINED
+
+// No macros for this layer.
+
+#endif
+#endif
+
+#ifdef MACROS
+#ifndef NUMBERS_LAYER_MACROS_DEFINED
+#define NUMBERS_LAYER_MACROS_DEFINED
+
+// No macros for this layer.
+
+#endif
+#endif
+
+#ifdef LAYERS
+#ifndef NUMBERS_LAYER_DEFINED
+#define NUMBERS_LAYER_DEFINED
+
+NUMBERS
+{
+	bindings =
+	<
+		&none           &none           &none           &none           &none                                                                                                                                           &none           &none           &none           &none           &none
+		&none           &none           &none           &none           &none           &none                                                                                                           &none           &none           &none           &none           &none           &none
+		&none           &none           &none           &none           &none           &none                                                                                                           &none           &none           &none           &none           &none           &none
+		&kp EQUAL       &kp N1          &kp N2          &kp N3          &kp N4          &kp N5                                                                                                          &kp N6          &kp N7          &kp N8          &kp N9          &kp N0          &kp MINUS
+		&none           &none           &none           &none           &none           &none           &none           &none           &none           &none           &none           &none           &none           &none           &none           &none           &none           &none
+		&none           &none           &none           &none           &none                           &kp LSHIFT      &none           &none           &none           &none           &none                           &none           &none           &none           &none           &none
+	>;
+};
+
+#endif
+#endif
