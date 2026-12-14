@@ -36,20 +36,14 @@ rgb_status: rgb_status
 	bindings = <&rgb_ug RGB_STATUS>;
 };
 
-kb_config: kb_config
-{
-	label = "KEYBOARD_CONFIG_LAYER_HOLD_TAP_MACRO";
-	compatible = "zmk,behavior-macro";
-	#binding-cells = <0>;
-	bindings = <&kb_config_ht KB_CONFIG 0>;
-};
-
 #endif
 #endif
 
 #ifdef LAYERS
 #ifndef DEFAULT_LAYER_DEFINED
 #define DEFAULT_LAYER_DEFINED
+
+#define KB_CONFIG_HT &kb_config_ht KB_CONFIG 0
 
 DEFAULT
 {
@@ -60,7 +54,7 @@ DEFAULT
 		&kp TAB         &kp Q           &kp W           &kp E           &kp R           &kp T                                                                                                           &kp Y           &kp U           &kp I           &kp O           &kp P           &kp BSLH
 		&kp ESC         &kp A           &kp S           &kp D           &kp F           &kp G                                                                                                           &kp H           &kp J           &kp K           &kp L           &lt NAV SEMI    &kp SQT
 		&kp GRAVE       &kp Z           &kp X           &kp C           &kp V           &kp B           &kp BKSP        &kp LCTRL       &system_td      &kp LGUI        &kp RCTRL       &mo NUMBERS     &kp N           &kp M           &kp COMMA       &kp DOT         &kp FSLH        &kp PG_UP
-		&kb_config      &kp HOME        &kp END         &kp LEFT        &kp RIGHT                       &kp LSHFT       &mo SP_CHARS    &kp LALT        &kp RALT        &kp RET         &kp SPACE                       &kp UP          &kp DOWN        &kp LBKT        &kp RBKT        &kp PG_DN
+		KB_CONFIG_HT    &kp HOME        &kp END         &kp LEFT        &kp RIGHT                       &kp LSHFT       &mo SP_CHARS    &kp LALT        &kp RALT        &kp RET         &kp SPACE                       &kp UP          &kp DOWN        &kp LBKT        &kp RBKT        &kp PG_DN
 	>;
 };
 
