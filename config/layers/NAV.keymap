@@ -29,7 +29,7 @@ NAV
 		&none           &none           &none           &none           &none           &none                                                                                                           &kp HOME        &kp PG_UP       &kp PG_DN       &kp END         &none           &none
 		&none           &none           &none           &none           &none           &none                                                                                                           &kp LEFT        &kp DOWN        &kp UP          &kp RIGHT       &none           &none
 		&none           &none           &kp DEL         &none           &none           &none           &none           &none           &none           &kp LGUI        &kp RCTRL       &none           &none           &none           &none           &none           &none           &none
-		&none           &none           &none           &none           &none                           &kp LSHIFT      &none           &kp LALT        &none           &none           &none                           &none           &none           &none           &none           &none
+		&none           &none           &none           &mkp MB4        &mkp MB5                        &kp LSHIFT      &none           &kp LALT        &none           &none           &none                           &none           &none           &none           &none           &none
 	>;
 };
 
