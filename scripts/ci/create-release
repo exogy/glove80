@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+
+# This script runs the semantic-release workflow.
+
+remove_releaserc_file_on_cleanup=
+
+# Error out.
+fatal ()
+{
+	local ansi_error=$'\x1b[38;5;196m\x1b[1m' ansi_reset=$'\x1b[0m'
+
+	printf '%s' "${ansi_error}[[ ERROR ]]$ansi_reset " >&2
+	printf '%s\n' "$*" >&2
+	exit 1
+}
+
+# Print info message.
+info ()
+{
+	local ansi_info=$'\x1b[38;5;33m\x1b[1m' ansi_reset=$'\x1b[0m'
+
+	printf '%s' "${ansi_info}[[ INFO ]]$ansi_reset  " >&2
+	printf '%s\n' "$*" >&2
+}
+
+# Clean up temporary files.
+cleanup ()
+{
+	[[ -n "$remove_releaserc_file_on_cleanup" ]] &&
+		rm -f './.releaserc.json'
+}
+
+# Check the environment is suitable.
+check_environment ()
+{
+	info 'Checking environment...'
+
+	# If the script is not running in a GitHub Actions context, error out.
+	[[ "$GITHUB_ACTIONS" != 'true' ]] && fatal 'This script can only be' \
+		'executed from within a GitHub Actions workflow.'
+
+	# If the GITHUB_REF_NAME variable is not set, or does not refer to the
+	# 'main' branch, error out.
+	[[ -z "$GITHUB_REF_NAME" ]] && fatal 'GITHUB_REF_NAME environment' \
+		'variable must be provided.'
+
+	[[ "$GITHUB_REF_TYPE" != 'branch' ]] && fatal 'This script can only' \
+		'push version updates to branches.'
+
+	[[ "$GITHUB_REF_NAME" != 'main' ]] && fatal 'This workflow can only' \
+		'run from branch '\''main'\''.'
+
+	# If npx is not available, error out.
+	command -v npx &>/dev/null || fatal 'Command npx must be available' \
+		'in the environment running this script.'
+
+	info 'Suitable environment.'
+}
+
+release ()
+{
+	info 'Creating a new release...'
+
+	# Copy the release configuration file to ./.releaserc.json (this config
+	# creates a new GitHub release, tag, and release notes).
+	remove_releaserc_file_on_cleanup=1
+	cp './scripts/ci/assets/releaserc-release.json' './.releaserc.json' ||
+		fatal 'Failed to copy the semantic-release configuration file.'
+
+	npx semantic-release || fatal 'Semantic-release process failed.'
+
+	info 'Semantic-release process successfully performed.'
+}
+
+main ()
+{
+	# Check the environment is suitable.
+	check_environment
+
+	# Clean up files on exit.
+	trap 'cleanup' EXIT
+
+	# Create a new release with npx semantic-release.
+	release
+}
+
+main

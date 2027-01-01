@@ -1,0 +1,23 @@
+// This file contains two sections - layer definitions (#define <LAYER_NAME>
+// <LAYER_NUMBER>) and layer declarations (#include "LAYER_NAME.keymap"). The
+// first section is included by itself (before DEFINE_LAYERS is created), then
+// the second section is included (without the first, which has an include
+// guard). This helps move layers around as necessary.
+#ifndef LAYER_DECLARATIONS
+#define LAYER_DECLARATIONS
+
+#define DEFAULT 0
+#define SYSTEM 1
+#define KB_CONFIG 2
+#define SP_CHARS 3
+#define NAV 4
+#define NUMBERS 5
+
+#endif
+
+#include "DEFAULT.keymap"
+#include "SYSTEM.keymap"
+#include "KB_CONFIG.keymap"
+#include "SP_CHARS.keymap"
+#include "NAV.keymap"
+#include "NUMBERS.keymap"

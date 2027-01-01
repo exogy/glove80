@@ -1,0 +1,46 @@
+#ifdef BEHAVIOURS
+#ifndef SP_CHARS_LAYER_BEHAVIOURS_DEFINED
+#define SP_CHARS_LAYER_BEHAVIOURS_DEFINED
+
+// No behaviours for this layer.
+
+#endif
+#endif
+
+#ifdef MACROS
+#ifndef SP_CHARS_LAYER_MACROS_DEFINED
+#define SP_CHARS_LAYER_MACROS_DEFINED
+
+// No macros for this layer.
+
+#endif
+#endif
+
+#ifdef LAYERS
+#ifndef SP_CHARS_LAYER_DEFINED
+#define SP_CHARS_LAYER_DEFINED
+
+SP_CHARS
+{
+	/**
+	 *	                å / Å                           ÿ / Ÿ                                                                                                                                                                           ø / Ø
+	 *	· / •           æ / Æ           €               œ / Œ                                                                                                                                                           ű / Ű                           ő / Ő                           × / ÷
+	 *	                à / À                           è / È                                                                                                                                                           ù / Ù           ì / Ì           ò / Ò                           \ / |
+	 *	                á / Á                           é / É                           “ / «                                                                                                                           ú / Ú           í / Í           ó / Ó                           ’
+	 *	                â / Â                           ê / Ê           ç / Ç           ” / »                                                                                                           — / –           û / Û           î / Î           ô / Ô           …
+	 *	                ä / Ä                           ë / Ë                                                                                                                           NBSP                            ü / Ü           ï / Ï           ö / Ö
+	 */
+
+	bindings =
+	<
+		&none           &kp RA(NUBS)    &none           &kp RA(Y)       &none                                                                                                                                           &none           &kp NUBS        &none           &none           &none
+		&kp RA(RBKT)    &kp RA(Q)       &kp RA(N4)      &kp RA(P)       &none           &none                                                                                                           &none           &kp RA(M)       &none           &kp RA(N)       &none           &kp RA(LBKT)
+		&none           &kp RA(X)       &none           &kp RA(G)       &none           &none                                                                                                           &none           &kp RA(J)       &kp RA(B)       &kp RA(L)       &none           &kp RA(BSLH)
+		&none           &kp RA(Z)       &none           &kp RA(F)       &none           &kp RA(N2)                                                                                                      &none           &kp RA(H)       &kp RA(V)       &kp RA(K)       &none           &kp RA(SQT)
+		&none           &kp RA(S)       &none           &kp RA(D)       &kp RA(C)       &kp RA(N3)      &none           &none           &none           &none           &none           &kp LSHIFT      &kp RA(COMMA)   &kp RA(W)       &kp RA(R)       &kp RA(T)       &kp RA(DOT)     &none
+		&none           &kp RA(A)       &none           &kp RA(E)       &none                           &none           &none           &none           &none           &none           &kp RA(SPACE)                   &kp RA(U)       &kp RA(I)       &kp RA(O)       &none           &none
+	>;
+};
+
+#endif
+#endif

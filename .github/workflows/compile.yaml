@@ -1,0 +1,52 @@
+# This workflow compiles the keyboard firmware.
+name: Compile firmware
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  image-build:
+    name: Compilation
+    runs-on: ubuntu-latest
+    # Permissions for commits and GitHub release comments
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - name: Check repository out (deep)
+        id: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        id: node-setup
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "26.13.1"
+          registry-url: "https://registry.npmjs.org/"
+
+      - name: Install semantic-release
+        id: npm-install
+        run: ./scripts/ci/install
+
+      - name: Compile firmware
+        id: compile-firmware
+        run: ./scripts/build
+
+      - name: Upload firmware as artifact
+        id: upload-firmware
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: glove80.uf2
+          path: ./glove80.uf2
+
+      - name: Auto-version and Github Release creation
+        id: create-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./scripts/ci/create-release
